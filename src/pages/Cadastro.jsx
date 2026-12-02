@@ -3,16 +3,13 @@ import { useOutletContext } from "react-router-dom";
 
 import Icon from "../components/Icon";
 import ProjectCard from "../components/ProjectCard";
-
-import {
-  EMPTY_FORM,
-  STATUS,
-  validateProject,
-} from "../utils/projects";
+import { EMPTY_FORM, STATUS, validateProject } from "../utils/projects";
 
 export default function Cadastro() {
   const {
     projects,
+    setProjects,
+    apiUrl,
     addProject,
     loading,
     loadError,
@@ -23,6 +20,8 @@ export default function Cadastro() {
   const [success, setSuccess] = useState("");
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [alterandoLista, setAlterandoLista] = useState(false);
+  const [erroAcao, setErroAcao] = useState(null);
 
   const formRef = useRef(null);
 
@@ -78,10 +77,81 @@ export default function Cadastro() {
       console.error("Erro ao salvar projeto:", error);
 
       setSaveError(
-        "Não foi possível confirmar o salvamento. Verifique se o json-server está ligado com npm run api. Os campos foram mantidos para você tentar novamente.",
+        "Não foi possível confirmar o salvamento. Verifique se o json-server está ligado com npm run api.",
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function excluir(id) {
+    setAlterandoLista(true);
+    setErroAcao(null);
+
+    try {
+      const resposta = await fetch(`${apiUrl}/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+
+      if (!resposta.ok) {
+        throw new Error(`HTTP ${resposta.status}`);
+      }
+
+      setProjects((lista) => lista.filter((item) => item.id !== id));
+    } catch (error) {
+      console.error("Erro ao excluir projeto:", error);
+
+      setErroAcao({
+        id,
+        mensagem:
+          "Não foi possível excluir o projeto. O json-server não está ligado.",
+      });
+    } finally {
+      setAlterandoLista(false);
+    }
+  }
+
+  async function marcar(projeto) {
+    setAlterandoLista(true);
+    setErroAcao(null);
+
+    // O PUT envia o projeto inteiro, com apenas a prioridade invertida.
+    const alterado = {
+      ...projeto,
+      prioridade: !projeto.prioridade,
+    };
+
+    try {
+      const resposta = await fetch(
+        `${apiUrl}/${encodeURIComponent(projeto.id)}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(alterado),
+        },
+      );
+
+      if (!resposta.ok) {
+        throw new Error(`HTTP ${resposta.status}`);
+      }
+
+      const salvo = await resposta.json();
+
+      setProjects((lista) =>
+        lista.map((item) => (item.id === projeto.id ? salvo : item)),
+      );
+    } catch (error) {
+      console.error("Erro ao alterar prioridade:", error);
+
+      setErroAcao({
+        id: projeto.id,
+        mensagem:
+          "Não foi possível alterar a prioridade. O json-server não está ligado.",
+      });
+    } finally {
+      setAlterandoLista(false);
     }
   }
 
@@ -97,15 +167,12 @@ export default function Cadastro() {
         </div>
 
         <span className="page-index">
-          02 <span>/ CADASTRO</span>
+          03 <span>/ CADASTRO</span>
         </span>
       </div>
 
       <div className="registration-layout">
-        <section
-          className="panel form-panel"
-          aria-labelledby="form-title"
-        >
+        <section className="panel form-panel" aria-labelledby="form-title">
           <div className="panel-heading">
             <div>
               <h2 id="form-title">Novo projeto</h2>
@@ -139,9 +206,7 @@ export default function Cadastro() {
               className="form-fields"
               disabled={saving || loading || Boolean(loadError)}
             >
-              <legend className="sr-only">
-                Dados do projeto
-              </legend>
+              <legend className="sr-only">Dados do projeto</legend>
 
               <div className="field">
                 <label htmlFor="nome">
@@ -158,9 +223,7 @@ export default function Cadastro() {
                   required
                   maxLength={100}
                   aria-invalid={Boolean(errors.nome)}
-                  aria-describedby={
-                    errors.nome ? "nome-error" : undefined
-                  }
+                  aria-describedby={errors.nome ? "nome-error" : undefined}
                 />
 
                 {errors.nome && (
@@ -186,9 +249,7 @@ export default function Cadastro() {
                     required
                     step="any"
                     aria-invalid={Boolean(errors.horas)}
-                    aria-describedby={
-                      errors.horas ? "horas-error" : "horas-help"
-                    }
+                    aria-describedby={errors.horas ? "horas-error" : "horas-help"}
                   />
 
                   <span>horas</span>
@@ -200,8 +261,7 @@ export default function Cadastro() {
                   </small>
                 ) : (
                   <small id="horas-help" className="field-help">
-                    Uma previsão é suficiente. Use um valor maior
-                    que zero.
+                    Uma previsão é suficiente. Use um valor maior que zero.
                   </small>
                 )}
               </div>
@@ -218,13 +278,9 @@ export default function Cadastro() {
                   onChange={updateField}
                   required
                   aria-invalid={Boolean(errors.status)}
-                  aria-describedby={
-                    errors.status ? "status-error" : undefined
-                  }
+                  aria-describedby={errors.status ? "status-error" : undefined}
                 >
-                  <option value="">
-                    Selecione o momento do projeto
-                  </option>
+                  <option value="">Selecione o momento do projeto</option>
 
                   {STATUS.map((status) => (
                     <option key={status} value={status}>
@@ -240,10 +296,7 @@ export default function Cadastro() {
                 )}
               </div>
 
-              <label
-                className="checkbox-field"
-                htmlFor="prioridade"
-              >
+              <label className="checkbox-field" htmlFor="prioridade">
                 <input
                   id="prioridade"
                   name="prioridade"
@@ -254,17 +307,13 @@ export default function Cadastro() {
 
                 <span>
                   <strong>Prioridade alta</strong>
-
                   <small>
                     Quero dar atenção a este projeto primeiro.
                   </small>
                 </span>
               </label>
 
-              <button
-                className="button primary submit"
-                type="submit"
-              >
+              <button className="button primary submit" type="submit">
                 <Icon name="plus" size={18} />
                 {saving ? "Salvando..." : "Salvar projeto"}
               </button>
@@ -295,22 +344,44 @@ export default function Cadastro() {
           </div>
 
           {loading ? (
-            <p className="api-list-state">
-              Buscando projetos...
-            </p>
+            <p className="api-list-state">Buscando projetos...</p>
           ) : loadError ? (
             <p className="api-list-state">
-              A lista ficará disponível quando a conexão for
-              restabelecida.
+              A lista ficará disponível quando a conexão for restabelecida.
             </p>
           ) : projects.length ? (
             <ul className="project-list">
               {projects.map((project) => (
                 <li key={project.id}>
-                  <ProjectCard
-                    project={project}
-                    showStatus
-                  />
+                  <ProjectCard project={project} showStatus />
+
+                  <div className="project-actions">
+                    <button
+                      type="button"
+                      className="button primary"
+                      disabled={alterandoLista}
+                      onClick={() => marcar(project)}
+                    >
+                      {project.prioridade
+                        ? "Desmarcar prioridade"
+                        : "Marcar como prioridade"}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="button project-delete"
+                      disabled={alterandoLista}
+                      onClick={() => excluir(project.id)}
+                    >
+                      Excluir
+                    </button>
+                  </div>
+
+                  {erroAcao?.id === project.id && (
+                    <p className="error-summary" role="alert">
+                      {erroAcao.mensagem}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>

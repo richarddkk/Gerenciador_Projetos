@@ -5,6 +5,8 @@ import Icon from "./Icon";
 
 export default function Layout({
   projects,
+  setProjects,
+  apiUrl,
   addProject,
   loading,
   loadError,
@@ -132,6 +134,8 @@ export default function Layout({
             <Outlet
               context={{
                 projects,
+                setProjects,
+                apiUrl,
                 addProject,
                 loading,
                 loadError,
@@ -142,7 +146,7 @@ export default function Layout({
 
         <footer className="page-footer">
           <span>Pronto · Projetos pessoais</span>
-          <span>Etapa 2</span>
+          <span>Etapa 3</span>
         </footer>
       </div>
     </div>

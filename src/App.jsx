@@ -96,6 +96,8 @@ export default function App() {
         element={
           <Layout
             projects={projects}
+            setProjects={setProjects}
+            apiUrl={API_URL}
             addProject={addProject}
             loading={loading}
             loadError={loadError}
