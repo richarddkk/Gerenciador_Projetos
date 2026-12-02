@@ -63,3 +63,40 @@ Use **Node.js 22.12 ou superior** e abra o terminal na pasta que contém `packag
 3. Recarregue a página e verifique se o novo cadastro continua na lista. Ele também deve aparecer no `db.json`.
 4. Pare a API com `Ctrl + C` no terminal do JSON Server e recarregue o site. Confira a mensagem de erro.
 5. Inicie a API novamente com `npm run api` e clique em **Tentar novamente** para recarregar a lista.
+
+ ## Etapa 3 — Alteração de prioridade e exclusão
+Cada projeto da lista em Cadastro tem os botões Marcar como prioridade ou Desmarcar prioridade, e Excluir.
+Ação	Requisição	Comportamento
+Marcar ou desmarcar prioridade	PUT /projetos/:id	Envia o objeto inteiro, com o campo prioridade invertido. A lista usa o projeto devolvido pela API.
+Excluir projeto	DELETE /projetos/:id	Remove o projeto da lista após a confirmação da API.
+Tentar uma ação com a API desligada	PUT ou DELETE	Mostra uma mensagem abaixo do projeto em que a ação foi feita. A lista e a prioridade ficam como estavam.
+
+
+O JSON Server grava as alterações no db.json. Ao recarregar a página, a prioridade alterada continua salva e o projeto excluído permanece fora da lista. A página Início usa os mesmos dados da página Cadastro.
+Tecnologias utilizadas
+Tecnologia	Uso
+React	Componentes, formulário e controle de estado.
+React Router	Navegação entre as páginas.
+Vite	Servidor de desenvolvimento e build.
+CSS	Estilo e adaptação do layout às telas.
+JSON Server	API que consulta e grava projetos no db.json.
+
+
+Como executar
+Use Node.js 22.12 ou superior e abra o terminal na pasta que contém package.json e db.json.
+1. Instale as dependências com npm install.
+2. No primeiro terminal, rode npm run api para iniciar o JSON Server. A lista pode ser conferida em http://localhost:3001/projetos.
+3. No segundo terminal, rode npm run dev para iniciar o React.
+4. Com os dois terminais rodando, abra o endereço indicado pelo Vite, normalmente http://localhost:5173.
+Como testar a Etapa 2
+1. Abra Cadastro e confira se os dez projetos iniciais aparecem na lista.
+2. Preencha o formulário com um projeto válido, salve e confira se o cartão aparece e os campos são limpos.
+3. Recarregue a página e verifique se o novo cadastro continua na lista. Ele também deve aparecer no db.json.
+4. Pare a API com Ctrl + C no terminal do JSON Server e recarregue o site. Confira a mensagem de erro.
+5. Inicie a API novamente com npm run api e clique em Tentar novamente para recarregar a lista.
+## Como testar a Etapa 3
+1. Com os dois servidores rodando, abra Cadastro. Crie dois projetos descartáveis para testar, um para prioridade e outro para exclusão.
+2. No primeiro, clique em Marcar como prioridade e recarregue a página. Confira se o cartão continua com a indicação de prioridade alta. Clique em Desmarcar prioridade, recarregue e confira se a indicação saiu.
+3. No segundo, clique em Excluir. Recarregue a página e confirme que ele continua fora da lista.
+4. Com a lista ainda aberta, pressione Ctrl + C no terminal do JSON Server. Deixe o terminal do Vite rodando e não recarregue a página. No primeiro projeto, clique no botão de prioridade e confira a mensagem de erro. Em seguida, clique em Excluir e confira a mensagem da segunda ação. O projeto deve continuar na lista com a mesma prioridade.
+5. Para retomar os testes, inicie o JSON Server novamente com npm run api.
