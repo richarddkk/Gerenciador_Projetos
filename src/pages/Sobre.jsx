@@ -7,7 +7,7 @@ export default function Sobre() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">
-            POR TRÁS DO PRONTO (nome temporário)
+            POR TRÁS DO PRONTO
           </p>
 
           <h1>
@@ -43,10 +43,9 @@ export default function Sobre() {
           </p>
 
           <p>
-            Na Etapa 2, a lista é consultada em uma API com
-            json-server. Os novos cadastros são enviados ao servidor
-            e gravados no arquivo db.json, permanecendo disponíveis
-            após recarregar a página.
+            A API do JSON Server grava os cadastros, as prioridades
+            e as exclusões no arquivo db.json. O Pronto também pode
+            ser instalado pelo navegador.
           </p>
 
           <Link to="/cadastro" className="text-link">
@@ -75,17 +74,18 @@ export default function Sobre() {
           </div>
 
           <div className="stage-item">
-            <span className="stage-number">02</span>
+            <span className="stage-number">02–04</span>
 
             <div>
-              <h3>Integração com API</h3>
+              <h3>API e instalação</h3>
 
               <p>
-                Consulta com GET, cadastro com POST e tratamento
-                de erros quando o servidor está indisponível.
+                Consulta, cadastro, atualização e exclusão pela API.
+                A Etapa 4 reúne essas operações em um serviço e
+                permite instalar o app pelo navegador.
               </p>
 
-              <span className="current-label">Etapa atual</span>
+              <span className="current-label">Etapa final</span>
             </div>
           </div>
 

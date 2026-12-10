@@ -1,10 +1,24 @@
+import { useEffect } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import Icon from "../components/Icon";
 import ProjectCard from "../components/ProjectCard";
 import { STATUS, formatHours } from "../utils/projects";
 
-export default function Home() {
-  const { projects } = useOutletContext();
+export default function Home({ servico }) {
+  const { projects, carregarProjetos, loading, loadError, reloadKey } =
+    useOutletContext();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    carregarProjetos(servico.listar({ signal }), signal);
+
+    return () => controller.abort();
+  }, [servico, carregarProjetos, reloadKey]);
+
+  if (loading || loadError) return null;
+
   const completed = projects.filter((p) => p.status === "Concluído").length;
   const hours = projects.reduce((sum, p) => sum + p.horas, 0);
   return (

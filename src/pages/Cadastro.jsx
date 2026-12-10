@@ -1,16 +1,16 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import Icon from "../components/Icon";
 import ProjectCard from "../components/ProjectCard";
 import { EMPTY_FORM, STATUS, validateProject } from "../utils/projects";
 
-export default function Cadastro() {
+export default function Cadastro({ servico }) {
   const {
     projects,
     setProjects,
-    apiUrl,
-    addProject,
+    carregarProjetos,
+    reloadKey,
     loading,
     loadError,
   } = useOutletContext();
@@ -24,6 +24,15 @@ export default function Cadastro() {
   const [erroAcao, setErroAcao] = useState(null);
 
   const formRef = useRef(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    carregarProjetos(servico.listar({ signal }), signal);
+
+    return () => controller.abort();
+  }, [servico, carregarProjetos, reloadKey]);
 
   function updateField(event) {
     const { name, value, type, checked } = event.target;
@@ -64,13 +73,14 @@ export default function Cadastro() {
     setSaving(true);
 
     try {
-      await addProject({
+      const salvo = await servico.criar({
         nome: form.nome.trim(),
         horas: Number(form.horas),
         status: form.status,
         prioridade: form.prioridade,
       });
 
+      setProjects((lista) => [...lista, salvo]);
       setForm({ ...EMPTY_FORM });
       setSuccess("Projeto salvo na API com sucesso!");
     } catch (error) {
@@ -89,13 +99,7 @@ export default function Cadastro() {
     setErroAcao(null);
 
     try {
-      const resposta = await fetch(`${apiUrl}/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      });
-
-      if (!resposta.ok) {
-        throw new Error(`HTTP ${resposta.status}`);
-      }
+      await servico.excluir(id);
 
       setProjects((lista) => lista.filter((item) => item.id !== id));
     } catch (error) {
@@ -104,7 +108,7 @@ export default function Cadastro() {
       setErroAcao({
         id,
         mensagem:
-          "Não foi possível excluir o projeto. O json-server não está ligado.",
+          "Não foi possível excluir o projeto. Verifique se o json-server está ligado.",
       });
     } finally {
       setAlterandoLista(false);
@@ -122,22 +126,7 @@ export default function Cadastro() {
     };
 
     try {
-      const resposta = await fetch(
-        `${apiUrl}/${encodeURIComponent(projeto.id)}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(alterado),
-        },
-      );
-
-      if (!resposta.ok) {
-        throw new Error(`HTTP ${resposta.status}`);
-      }
-
-      const salvo = await resposta.json();
+      const salvo = await servico.atualizar(alterado);
 
       setProjects((lista) =>
         lista.map((item) => (item.id === projeto.id ? salvo : item)),
@@ -148,7 +137,7 @@ export default function Cadastro() {
       setErroAcao({
         id: projeto.id,
         mensagem:
-          "Não foi possível alterar a prioridade. O json-server não está ligado.",
+          "Não foi possível alterar a prioridade. Verifique se o json-server está ligado.",
       });
     } finally {
       setAlterandoLista(false);
@@ -167,7 +156,7 @@ export default function Cadastro() {
         </div>
 
         <span className="page-index">
-          03 <span>/ CADASTRO</span>
+          04 <span>/ CADASTRO</span>
         </span>
       </div>
 

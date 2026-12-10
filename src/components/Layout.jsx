@@ -6,10 +6,10 @@ import Icon from "./Icon";
 export default function Layout({
   projects,
   setProjects,
-  apiUrl,
-  addProject,
+  carregarProjetos,
   loading,
   loadError,
+  reloadKey,
   reloadProjects,
 }) {
   const { pathname } = useLocation();
@@ -34,7 +34,7 @@ export default function Layout({
     previousPath.current = pathname;
   }, [pathname, pageTitle]);
 
-  const showPage = pathname !== "/" || (!loading && !loadError);
+  const mostraEstadoDaLista = pathname === "/" || pathname === "/cadastro";
 
   return (
     <div className="app-shell">
@@ -107,13 +107,13 @@ export default function Layout({
         </header>
 
         <main id="conteudo" ref={mainRef} tabIndex={-1}>
-          {loading && (
+          {mostraEstadoDaLista && loading && (
             <p className="api-feedback" role="status">
               Carregando projetos da API...
             </p>
           )}
 
-          {loadError && (
+          {mostraEstadoDaLista && loadError && (
             <div
               className="api-feedback api-feedback-error"
               role="alert"
@@ -130,23 +130,21 @@ export default function Layout({
             </div>
           )}
 
-          {showPage && (
-            <Outlet
-              context={{
-                projects,
-                setProjects,
-                apiUrl,
-                addProject,
-                loading,
-                loadError,
-              }}
-            />
-          )}
+          <Outlet
+            context={{
+              projects,
+              setProjects,
+              carregarProjetos,
+              loading,
+              loadError,
+              reloadKey,
+            }}
+          />
         </main>
 
         <footer className="page-footer">
           <span>Pronto · Projetos pessoais</span>
-          <span>Etapa 3</span>
+          <span>Etapa 4</span>
         </footer>
       </div>
     </div>
